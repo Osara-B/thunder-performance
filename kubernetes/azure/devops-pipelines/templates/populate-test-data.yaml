@@ -70,7 +70,22 @@ steps:
       scriptLocation: inlineScript
       inlineScript: |
         set +e
-        echo "=== Thunder pod logs (last 10m, health probes excluded) ==="
-        kubectl logs -n default -l app.kubernetes.io/name=thunderid --since=10m --prefix --tail=-1 \
-          | grep -v -E '/health/(liveness|readiness)' \
-          | tail -n 250
+        NS=default
+        LB=$(INTERNAL_NGINX_CONTROLLER_LB_INTERNAL_IP)
+        HOST=$(THUNDER_HOSTNAME)
+        echo "=== Reproduce /authorize from an in-cluster curl pod ==="
+        kubectl run diag-curl-$$ --rm -i --restart=Never --image=curlimages/curl:8.9.1 -n "$NS" --command -- \
+          curl -sk --max-time 20 -o /dev/null -D - --resolve "$HOST:443:$LB" \
+          "https://$HOST/oauth2/authorize?client_id=CONSOLE&redirect_uri=https://$HOST/console&response_type=code&scope=system&resource=https://localhost:8090/mcp" \
+          2>&1 | tr -d '\r' | tee /tmp/diag_headers.txt
+        CID=$(awk -F': ' 'tolower($1)=="x-correlation-id"{print $2}' /tmp/diag_headers.txt)
+        echo "Correlation-Id: [$CID]"
+        sleep 3
+        echo "=== Thunder ERROR/WARN lines (last 12m) ==="
+        kubectl logs -n "$NS" -l app.kubernetes.io/name=thunderid --since=12m --tail=-1 --prefix 2>/dev/null \
+          | grep -iaE 'level=(ERROR|WARN)|panic|exception|stack|flowexec|failed to process|resource server|nil pointer|sqlstate|relation .* does not exist|connection refused|x509|no rows' \
+          | tail -n 200
+        if [ -n "$CID" ]; then
+          echo "=== Thunder lines for correlation id $CID ==="
+          kubectl logs -n "$NS" -l app.kubernetes.io/name=thunderid --since=5m --tail=-1 --prefix 2>/dev/null | grep -a "$CID"
+        fi
