@@ -58,3 +58,19 @@ steps:
       CONCURRENCY: 10
       BASTION_NODE_IP: $(BASTION_NODE_IP)
       WORKSPACE: ${{ parameters.WORKING_DIRECTORY }}
+
+  # TEMPORARY: capture Thunder logs to diagnose the /authorize server_error during seeding.
+  - template: ./utils/set-aks-credentials.yaml
+  - task: AzureCLI@2
+    displayName: 'DIAGNOSTIC: Thunder logs after seeding'
+    condition: always()
+    inputs:
+      azureSubscription: $(AZURE_SERVICE_CONNECTION_NAME)
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        set +e
+        echo "=== Thunder pod logs (last 10m, health probes excluded) ==="
+        kubectl logs -n default -l app.kubernetes.io/name=thunderid --since=10m --prefix --tail=-1 \
+          | grep -v -E '/health/(liveness|readiness)' \
+          | tail -n 250
