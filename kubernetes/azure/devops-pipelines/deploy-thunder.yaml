@@ -96,11 +96,11 @@ resources:
     - repository: thunder-repo
       type: github
       endpoint: asgardeo
-      name: ${{ parameters.THUNDER_REPO }}
-      # Use the parameter expression (not the $(...) macro) so a full ref like
-      # refs/tags/v1.0.0-alpha is passed through verbatim; the macro form is always
-      # treated as a branch and wrapped in refs/heads/.
-      ref: ${{ parameters.THUNDER_REPO_BRANCH }}
+      name: $(THUNDER_REPO)
+      # Pinned to the v1.0.0-alpha tag as a literal ref. The $(THUNDER_REPO_BRANCH)
+      # macro cannot carry a tag here (it is always wrapped in refs/heads/), and
+      # template expressions are not allowed in this context, so the tag is hardcoded.
+      ref: refs/tags/v1.0.0-alpha
     - repository: thunder-performance
       type: github
       endpoint: asgardeo
