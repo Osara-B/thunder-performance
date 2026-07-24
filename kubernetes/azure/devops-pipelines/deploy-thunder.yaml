@@ -49,11 +49,11 @@ parameters:
     default: "thunder-id/thunderid"
   - name: THUNDER_REPO_BRANCH
     type: string
-    displayName: "Thunder Repository Branch or Tag Ref"
-    # Pinned to the v1.0.0-alpha tag so the Helm chart and dbscripts match the
-    # 1.0.0-alpha image. Tracking main drifts the config schema out of sync with
-    # the pinned image (e.g. dcr/oauth fields the alpha image rejects).
-    default: "refs/tags/v1.0.0-alpha"
+    displayName: "Thunder Repository Branch"
+    # Use a branch cut from the 1.0.0-alpha release so the Helm chart and dbscripts
+    # match the 1.0.0-alpha image. Tracking main drifts the config schema out of sync
+    # with the pinned image (e.g. dcr/oauth fields the alpha image rejects).
+    default: "main"
   - name: PERFORMANCE_REPO
     displayName: Performance repo name
     type: string
@@ -97,10 +97,7 @@ resources:
       type: github
       endpoint: asgardeo
       name: $(THUNDER_REPO)
-      # Pinned to the v1.0.0-alpha tag as a literal ref. The $(THUNDER_REPO_BRANCH)
-      # macro cannot carry a tag here (it is always wrapped in refs/heads/), and
-      # template expressions are not allowed in this context, so the tag is hardcoded.
-      ref: refs/tags/v1.0.0-alpha
+      ref: $(THUNDER_REPO_BRANCH)
     - repository: thunder-performance
       type: github
       endpoint: asgardeo
