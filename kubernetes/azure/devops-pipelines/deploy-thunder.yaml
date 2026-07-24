@@ -49,8 +49,11 @@ parameters:
     default: "thunder-id/thunderid"
   - name: THUNDER_REPO_BRANCH
     type: string
-    displayName: "Thunder Repository Branch"
-    default: "main"
+    displayName: "Thunder Repository Branch or Tag Ref"
+    # Pinned to the v1.0.0-alpha tag so the Helm chart and dbscripts match the
+    # 1.0.0-alpha image. Tracking main drifts the config schema out of sync with
+    # the pinned image (e.g. dcr/oauth fields the alpha image rejects).
+    default: "refs/tags/v1.0.0-alpha"
   - name: PERFORMANCE_REPO
     displayName: Performance repo name
     type: string
@@ -70,7 +73,7 @@ parameters:
   - name: THUNDER_IMAGE_TAG
     displayName: Thunder Image Tag
     type: string
-    default: "0.47.0"
+    default: "1.0.0-alpha"
 
 pool:
   vmImage: 'ubuntu-latest'
