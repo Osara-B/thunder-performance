@@ -96,8 +96,11 @@ resources:
     - repository: thunder-repo
       type: github
       endpoint: asgardeo
-      name: $(THUNDER_REPO)
-      ref: $(THUNDER_REPO_BRANCH)
+      name: ${{ parameters.THUNDER_REPO }}
+      # Use the parameter expression (not the $(...) macro) so a full ref like
+      # refs/tags/v1.0.0-alpha is passed through verbatim; the macro form is always
+      # treated as a branch and wrapped in refs/heads/.
+      ref: ${{ parameters.THUNDER_REPO_BRANCH }}
     - repository: thunder-performance
       type: github
       endpoint: asgardeo
